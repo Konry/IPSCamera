@@ -1,0 +1,13 @@
+{
+    "id": "{C83FE97D-1A62-4CA2-B034-0B06F86E8ADF}",
+    "name": "CameraSnapshot",
+    "type": 3,
+    "vendor": "JP",
+    "aliases": [
+        "Camera Snapshot"
+    ],
+    "parentRequirements": [],
+    "childRequirements": [],
+    "implemented": [],
+    "prefix": "CAMSNAP"
+}

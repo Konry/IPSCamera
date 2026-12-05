@@ -1,0 +1,193 @@
+{
+    "elements": [
+        {
+            "type": "Select",
+            "name": "Source",
+            "caption": "Source",
+            "options": [
+                {
+                    "caption": "Reolink",
+                    "value": 0
+                },
+                {
+                    "caption": "HTTP address",
+                    "value": 1
+                },
+                {
+                    "caption": "RTSP (ffmpeg)",
+                    "value": 2
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Reolink",
+            "expanded": true,
+            "items": [
+                {
+                    "type": "ValidationTextBox",
+                    "name": "Host",
+                    "caption": "Host"
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "Port",
+                    "caption": "Port (0 = default)",
+                    "minimum": 0,
+                    "maximum": 65535
+                },
+                {
+                    "type": "CheckBox",
+                    "name": "UseHttps",
+                    "caption": "HTTPS"
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "Channel",
+                    "caption": "Channel",
+                    "minimum": 0,
+                    "maximum": 63
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "HTTP address",
+            "items": [
+                {
+                    "type": "ValidationTextBox",
+                    "name": "Url",
+                    "caption": "Image address"
+                },
+                {
+                    "type": "Select",
+                    "name": "AuthMode",
+                    "caption": "Login method",
+                    "options": [
+                        {
+                            "caption": "None",
+                            "value": 0
+                        },
+                        {
+                            "caption": "Basic",
+                            "value": 1
+                        },
+                        {
+                            "caption": "Digest",
+                            "value": 2
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "RTSP (ffmpeg)",
+            "items": [
+                {
+                    "type": "ValidationTextBox",
+                    "name": "RtspUrl",
+                    "caption": "Stream address"
+                },
+                {
+                    "type": "CheckBox",
+                    "name": "RtspUseTcp",
+                    "caption": "Use TCP"
+                },
+                {
+                    "type": "ValidationTextBox",
+                    "name": "FfmpegPath",
+                    "caption": "ffmpeg program"
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Login",
+            "expanded": true,
+            "items": [
+                {
+                    "type": "ValidationTextBox",
+                    "name": "User",
+                    "caption": "User"
+                },
+                {
+                    "type": "PasswordTextBox",
+                    "name": "Password",
+                    "caption": "Password"
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Update",
+            "items": [
+                {
+                    "type": "NumberSpinner",
+                    "name": "IntervalSeconds",
+                    "caption": "Interval",
+                    "suffix": "s",
+                    "minimum": 5,
+                    "maximum": 86400
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "TimeoutSeconds",
+                    "caption": "Timeout",
+                    "suffix": "s",
+                    "minimum": 1,
+                    "maximum": 60
+                },
+                {
+                    "type": "CheckBox",
+                    "name": "VerifyCertificate",
+                    "caption": "Verify certificate (HTTPS)"
+                }
+            ]
+        }
+    ],
+    "actions": [
+        {
+            "type": "Button",
+            "caption": "Fetch image now",
+            "onClick": "CAMSNAP_Refresh($id);"
+        },
+        {
+            "type": "Button",
+            "caption": "Check ffmpeg",
+            "onClick": "echo CAMSNAP_CheckFfmpeg($id);"
+        }
+    ],
+    "status": [
+        {
+            "code": 102,
+            "icon": "active",
+            "caption": "Active"
+        },
+        {
+            "code": 104,
+            "icon": "inactive",
+            "caption": "Camera is not configured"
+        },
+        {
+            "code": 201,
+            "icon": "error",
+            "caption": "Camera not reachable"
+        },
+        {
+            "code": 202,
+            "icon": "error",
+            "caption": "Login refused"
+        },
+        {
+            "code": 203,
+            "icon": "error",
+            "caption": "Answer is not an image"
+        },
+        {
+            "code": 204,
+            "icon": "error",
+            "caption": "ffmpeg cannot be started"
+        }
+    ]
+}
