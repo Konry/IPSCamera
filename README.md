@@ -18,13 +18,15 @@ Reolink battery cameras and some older models have no snapshot interface. Use RT
 
 1. Module Control: add `https://github.com/Konry/IPSCamera`.
 2. Add an instance of **Camera Snapshot** (manufacturer JP) for each camera and give it the camera's name.
-3. Pick the source, fill in its panel and the login, set the interval, apply.
+3. Pick the source (new instances start with RTSP), fill in the panel that is shown for it and the login, set the
+   interval, apply. The form shows only the panel of the selected source.
 
 The instance creates:
 
 - a media object **Snapshot** (JPEG image), the current picture
 - **Online**, true while the last fetch worked
 - **Last image**, the time of the last successful fetch
+- **Fetch image**, a button for the WebFront that fetches one image right now
 
 If a fetch fails, the old picture stays and the instance status shows why. A status change is logged once, not on
 every failed run.
@@ -37,7 +39,7 @@ every failed run.
 | Image address, Login method | Any HTTP(S) address that returns a JPEG. Redirects are not followed. |
 | Stream address, Use TCP, ffmpeg program | RTSP address without login (the login below is added), TCP transport, path of ffmpeg. |
 | User, Password | Used by all three sources. The password is stored only in the instance configuration. |
-| Interval | Seconds between fetches, at least 5. |
+| Interval | Seconds between fetches, at least 5. **0 means only on request**: no automatic fetching, an image is fetched when the **Fetch image** button is pressed or `CAMSNAP_Refresh($id)` is called. For battery cameras. |
 | Timeout | Seconds to wait for one fetch. |
 | Verify certificate | Only for HTTPS. Cameras usually have their own certificate, so this is off by default. |
 

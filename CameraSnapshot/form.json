@@ -4,6 +4,7 @@
             "type": "Select",
             "name": "Source",
             "caption": "Source",
+            "onChange": "IPS_RequestAction($id, \"Source\", $Source);",
             "options": [
                 {
                     "caption": "Reolink",
@@ -21,6 +22,7 @@
         },
         {
             "type": "ExpansionPanel",
+            "name": "PanelReolink",
             "caption": "Reolink",
             "expanded": true,
             "items": [
@@ -52,7 +54,9 @@
         },
         {
             "type": "ExpansionPanel",
+            "name": "PanelHttp",
             "caption": "HTTP address",
+            "expanded": true,
             "items": [
                 {
                     "type": "ValidationTextBox",
@@ -82,7 +86,9 @@
         },
         {
             "type": "ExpansionPanel",
+            "name": "PanelRtsp",
             "caption": "RTSP (ffmpeg)",
+            "expanded": true,
             "items": [
                 {
                     "type": "ValidationTextBox",
@@ -125,9 +131,9 @@
                 {
                     "type": "NumberSpinner",
                     "name": "IntervalSeconds",
-                    "caption": "Interval",
+                    "caption": "Interval (0 = only on request)",
                     "suffix": "s",
-                    "minimum": 5,
+                    "minimum": 0,
                     "maximum": 86400
                 },
                 {

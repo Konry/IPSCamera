@@ -18,7 +18,7 @@ class CameraSnapshot extends IPSModule
     {
         parent::Create();
 
-        $this->RegisterPropertyInteger('Source', self::SOURCE_REOLINK);
+        $this->RegisterPropertyInteger('Source', self::SOURCE_RTSP);
 
         // Reolink
         $this->RegisterPropertyString('Host', '');
@@ -47,6 +47,7 @@ class CameraSnapshot extends IPSModule
         $this->RegisterTimer('Refresh', 0, 'CAMSNAP_Refresh($_IPS[\'TARGET\']);');
 
         $this->EnsureOnlineProfile();
+        $this->EnsureFetchProfile();
     }
 
     public function ApplyChanges()
@@ -55,6 +56,9 @@ class CameraSnapshot extends IPSModule
 
         $this->RegisterVariableBoolean('Online', 'Online', 'CameraSnapshot.Online', 10);
         $this->RegisterVariableInteger('LastImage', 'Last image', '~UnixTimestamp', 20);
+        // A button in the WebFront, for cameras that are fetched only on request.
+        $this->RegisterVariableInteger('Fetch', 'Fetch image', 'CameraSnapshot.Fetch', 30);
+        $this->EnableAction('Fetch');
         $this->EnsureMedia();
 
         if (IPS_GetKernelRunlevel() != KR_READY) {
@@ -71,7 +75,8 @@ class CameraSnapshot extends IPSModule
         }
 
         $this->ChangeStatus(102);
-        $this->SetTimerInterval('Refresh', self::FIRST_RUN_MS);
+        // Interval 0: no automatic fetching at all, only the button or CAMSNAP_Refresh.
+        $this->SetTimerInterval('Refresh', $this->IntervalMilliseconds() > 0 ? self::FIRST_RUN_MS : 0);
     }
 
     public function MessageSink($TimeStamp, $SenderID, $Message, $Data)
@@ -114,6 +119,39 @@ class CameraSnapshot extends IPSModule
             if ($this->ConfigurationComplete()) {
                 $this->SetTimerInterval('Refresh', $this->IntervalMilliseconds());
             }
+        }
+    }
+
+    /** The form shows only the panel of the selected source. */
+    public function GetConfigurationForm()
+    {
+        $form = json_decode((string) file_get_contents(__DIR__ . '/form.json'), true);
+        $source = $this->ReadPropertyInteger('Source');
+        foreach ($form['elements'] as &$element) {
+            foreach ($this->SourcePanels() as $panel => $panelSource) {
+                if (($element['name'] ?? '') === $panel) {
+                    $element['visible'] = $source === $panelSource;
+                }
+            }
+        }
+        unset($element);
+
+        return json_encode($form);
+    }
+
+    /** Called by the Fetch button and by the form when the source is changed, before saving. */
+    public function RequestAction($Ident, $Value)
+    {
+        if ($Ident === 'Fetch') {
+            $this->Refresh();
+
+            return;
+        }
+        if ($Ident !== 'Source') {
+            throw new Exception('Invalid ident');
+        }
+        foreach ($this->SourcePanels() as $panel => $panelSource) {
+            $this->UpdateFormField($panel, 'visible', (int) $Value === $panelSource);
         }
     }
 
@@ -194,9 +232,21 @@ class CameraSnapshot extends IPSModule
         return false;
     }
 
+    /** Form panel name => source it belongs to. */
+    private function SourcePanels(): array
+    {
+        return [
+            'PanelReolink' => self::SOURCE_REOLINK,
+            'PanelHttp' => self::SOURCE_HTTP,
+            'PanelRtsp' => self::SOURCE_RTSP,
+        ];
+    }
+
     private function IntervalMilliseconds(): int
     {
-        return max(5, $this->ReadPropertyInteger('IntervalSeconds')) * 1000;
+        $seconds = $this->ReadPropertyInteger('IntervalSeconds');
+
+        return $seconds <= 0 ? 0 : max(5, $seconds) * 1000;
     }
 
     // ------------------------------------------------------------ objects
@@ -226,6 +276,16 @@ class CameraSnapshot extends IPSModule
         IPS_SetVariableProfileIcon($name, 'Camera');
         IPS_SetVariableProfileAssociation($name, 0, 'Offline', '', 0xFF0000);
         IPS_SetVariableProfileAssociation($name, 1, 'Online', '', 0x00FF00);
+    }
+
+    private function EnsureFetchProfile(): void
+    {
+        $name = 'CameraSnapshot.Fetch';
+        if (!IPS_VariableProfileExists($name)) {
+            IPS_CreateVariableProfile($name, 1);
+        }
+        IPS_SetVariableProfileIcon($name, 'Camera');
+        IPS_SetVariableProfileAssociation($name, 0, 'Fetch now', '', -1);
     }
 
     private function ChangeStatus(int $status, string $detail = ''): void
